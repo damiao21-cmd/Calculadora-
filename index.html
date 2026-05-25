@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Retrô</title>
+    <style>
+        /* Importando uma fonte pixelada para o visor */
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Share Tech Mono', monospace;
+            user-select: none;
+        }
+
+        body {
+            background-color: #2b2b36;
+            background-image: radial-gradient(#3f3f54 20%, transparent 20%), radial-gradient(#3f3f54 20%, transparent 20%);
+            background-size: 20px 20px;
+            background-position: 0 0, 10px 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* Corpo Principal da Calculadora (Estilo Game Boy / Console Antigo) */
+        .calculator {
+            background: #cbd3c5; /* Cor plástico antigo/cinza esverdeado */
+            width: 100%;
+            max-width: 360px; /* Perfeito para telas de celular */
+            border-radius: 20px 20px 50px 20px; /* Detalhe chanfrado retrô no canto inferior */
+            box-shadow: 
+                0px 10px 0px #979f93, /* Sombra sólida retrô */
+                inset -5px -5px 0px #a2aaa0,
+                inset 5px 5px 0px #ffffff,
+                0px 20px 20px rgba(0,0,0,0.4);
+            padding: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            border: 4px solid #3a3f38;
+        }
+
+        /* Detalhes de marca/estilo no topo */
+        .brand {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #5c6358;
+            font-size: 0.9rem;
+            font-weight: bold;
+            letter-spacing: 2px;
+            border-bottom: 2px solid #5c6358;
+            padding-bottom: 5px;
+        }
+
+        .brand .dots {
+            display: flex;
+            gap: 5px;
+        }
+
+        .brand .dot {
+            width: 8px;
+            height: 8px;
+            background: #ff4757;
+            border-radius: 50%;
+        }
+        .brand .dot:nth-child(2) { background: #ffa502; }
+
+        /* Visor LCD Antigo */
+        .screen-container {
+            background: #8fa382; /* Verde LCD clássico */
+            border: 5px solid #5c6358;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: inset 0px 4px 10px rgba(0,0,0,0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Linhas de scanline para efeito CRT/LCD antigo */
+        .screen-container::after {
+            content: " ";
+            display: block;
+            position: absolute;
+            top: 0; left: 0; bottom: 0; right: 0;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.08) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.03), rgba(0, 255, 0, 0.01), rgba(0, 0, 255, 0.03));
+            z-index: 2;
+            background-size: 100% 4px, 3px 100%;
+            pointer-events: none;
+        }
+
+        #display {
+            width: 100%;
+            height: 50px;
+            background: transparent;
+            border: none;
+            text-align: right;
+            font-size: 2.2rem;
+            color: #1e251c;
+            font-family: 'Share Tech Mono', monospace;
+            outline: none;
+            overflow: hidden;
+        }
+
+        /* Grade de Botões */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        /* Estilização Base dos Botões (Gordinhos e com relevo) */
+        button {
+            background: #4b4f56;
+            color: #f1f2f6;
+            border: 3px solid #1e2022;
+            border-radius: 10px;
+            padding: 18px 0;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0px 5px 0px #232528;
+            transition: all 0.05s ease;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Efeito de clique físico */
+        button:active {
+            transform: translateY(4px);
+            box-shadow: 0px 1px 0px #232528;
+        }
+
+        /* Cores Alternativas dos Botões Retrô */
+        button.operator {
+            background: #3b5998;
+            box-shadow: 0px 5px 0px #1d2d50;
+        }
+
+        button.clear {
+            background: #d63031;
+            box-shadow: 0px 5px 0px #8b1c1c;
+        }
+
+        button.equal {
+            background: #2ed573;
+            color: #1e251c;
+            box-shadow: 0px 5px 0px #26af5f;
+            grid-column: span 2; /* Botão de igual mais largo */
+        }
+
+        /* Detalhe de borracha/linhas decorativas no fundo */
+        .vent-lines {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .vent-line {
+            width: 40px;
+            height: 6px;
+            background: #a2aaa0;
+            border-bottom: 2px solid #ffffff;
+            border-radius: 3px;
+            transform: rotate(-15deg);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculator">
+        <div class="brand">
+            <span>RETRO COMPUTE</span>
+            <div class="dots">
+                <div class="dot"></div>
+                <div class="dot"></div>
+            </div>
+        </div>
+
+        <div class="screen-container">
+            <input type="text" id="display" value="0" disabled>
+        </div>
+
+        <div class="buttons">
+            <button class="clear" onclick="clearDisplay()">C</button>
+            <button class="operator" onclick="appendOperator('/')">/</button>
+            <button class="operator" onclick="appendOperator('*')">*</button>
+            <button class="operator" onclick="appendOperator('-')">-</button>
+
+            <button onclick="appendNumber('7')">7</button>
+            <button onclick="appendNumber('8')">8</button>
+            <button onclick="appendNumber('9')">9</button>
+            <button class="operator" onclick="appendOperator('+')">+</button>
+
+            <button onclick="appendNumber('4')">4</button>
+            <button onclick="appendNumber('5')">5</button>
+            <button onclick="appendNumber('6')">6</button>
+            <button onclick="appendNumber('.')">.</button>
+
+            <button onclick="appendNumber('1')">1</button>
+            <button onclick="appendNumber('2')">2</button>
+            <button onclick="appendNumber('3')">3</button>
+            <button onclick="appendNumber('0')">0</button>
+
+            <button class="equal" onclick="calculate()">=</button>
+        </div>
+
+        <div class="vent-lines">
+            <div class="vent-line"></div>
+            <div class="vent-line"></div>
+            <div class="vent-line"></div>
+        </div>
+    </div>
+
+    <script>
+        const display = document.getElementById('display');
+        let currentInput = '0';
+        let shouldResetDisplay = false;
+
+        function updateDisplay() {
+            display.value = currentInput;
+        }
+
+        function appendNumber(number) {
+            if (currentInput === '0' || shouldResetDisplay) {
+                currentInput = number;
+                shouldResetDisplay = false;
+            } else {
+                // Evita múltiplos pontos decimais no mesmo número
+                if (number === '.' && currentInput.split(/[\+\-\*\/]/).pop().includes('.')) return;
+                currentInput += number;
+            }
+            updateDisplay();
+        }
+
+        function appendOperator(operator) {
+            if (shouldResetDisplay) shouldResetDisplay = false;
+            
+            // Impede de colocar dois operadores juntos
+            const lastChar = currentInput.slice(-1);
+            if (['+', '-', '*', '/'].includes(lastChar)) {
+                currentInput = currentInput.slice(0, -1) + operator;
+            } else {
+                currentInput += operator;
+            }
+            updateDisplay();
+        }
+
+        function clearDisplay() {
+            currentInput = '0';
+            updateDisplay();
+        }
+
+        function calculate() {
+            try {
+                // Avalia a string matemática com segurança básica
+                // Substitui caracteres se necessário (já estão corretos no input)
+                let result = eval(currentInput);
+                
+                // Trata divisão por zero ou resultados bizarros
+                if (result === Infinity || isNaN(result)) {
+                    currentInput = 'ERRO';
+                } else {
+                    // Limita as casas decimais para não estourar o visor retrô
+                    currentInput = Number(result.toFixed(6)).toString();
+                }
+            } catch (error) {
+                currentInput = 'ERRO';
+            }
+            shouldResetDisplay = true;
+            updateDisplay();
+        }
+    </script>
+</body>
+</html>
